@@ -1,0 +1,135 @@
+{
+ "buckets": {},
+ "services": {
+  "6516a196-a6bd-4704-846c-23b7f4cbdd4d": {
+   "name": "Mail-Archiver",
+   "icon": "https://raw.githubusercontent.com/two-workspaces/mail-archiver-server/main/icon.svg",
+   "source": {
+    "image": "ghcr.io/two-workspaces/mail-archiver-server:SHA"
+   },
+   "build": {},
+   "deploy": {
+    "startCommand": null,
+    "healthcheckPath": "/healthz",
+    "restartPolicyType": "ON_FAILURE",
+    "restartPolicyMaxRetries": 10,
+    "requiredMountPath": "/data"
+   },
+   "networking": {
+    "serviceDomains": {
+     "<hasDomain>:8080": {
+      "port": 8080
+     }
+    },
+    "tcpProxies": {}
+   },
+   "volumeMounts": {
+    "2a18e92b-4b57-47a5-9985-4f811ddaae74": {
+     "mountPath": "/data"
+    }
+   },
+   "variables": {
+    "Authentication__Username": {
+     "defaultValue": "admin",
+     "description": "Name you sign in with; the account is created on the first boot. A new name here later creates another administrator, which is the way back in after a lost password.",
+     "isOptional": false
+    },
+    "Authentication__Password": {
+     "defaultValue": "Ma7-${{secret(28, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+     "description": "Generated password for the first sign-in. Mail-Archiver then asks you to choose your own; this one stops working.",
+     "isOptional": false
+    },
+    "Security__CredentialEncryptionKey": {
+     "defaultValue": "${{secret(42, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}A=",
+     "description": "Generated key that encrypts the mailbox passwords in the database. Keep a copy and don't change it.",
+     "isOptional": false
+    },
+    "ConnectionStrings__DefaultConnection": {
+     "defaultValue": "Host=${{Postgres.RAILWAY_PRIVATE_DOMAIN}};Port=5432;Database=${{Postgres.POSTGRES_DB}};Username=${{Postgres.POSTGRES_USER}};Password=${{Postgres.POSTGRES_PASSWORD}}",
+     "description": "Postgres on the private network; leave as is.",
+     "isOptional": false
+    },
+    "MailSync__IntervalMinutes": {
+     "defaultValue": "15",
+     "description": "Minutes between two checks of every mailbox. Each mailbox can have its own interval in the app.",
+     "isOptional": false
+    },
+    "TimeZone__DisplayTimeZoneId": {
+     "defaultValue": "Etc/UTC",
+     "description": "Time zone for the dates shown, for example Europe/Berlin or America/New_York.",
+     "isOptional": false
+    },
+    "PORT": {
+     "defaultValue": "8080",
+     "description": "Port Mail-Archiver listens on; the public domain points here. Leave as is.",
+     "isOptional": false
+    },
+    "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+     "defaultValue": "30",
+     "description": "Time for a running sync to stop cleanly before a redeploy.",
+     "isOptional": false
+    },
+    "RAILWAY_HEALTHCHECK_TIMEOUT_SEC": {
+     "defaultValue": "600",
+     "description": "Time for a first deploy to wait for Postgres and create the tables.",
+     "isOptional": false
+    }
+   }
+  },
+  "8accf48f-f6df-4a27-ba2a-392a64355041": {
+   "icon": "https://devicons.railway.com/i/postgresql.svg",
+   "name": "Postgres",
+   "build": {},
+   "source": {
+    "image": "postgres:17.12-alpine"
+   },
+   "deploy": {
+    "requiredMountPath": "/var/lib/postgresql/data",
+    "restartPolicyType": "ON_FAILURE",
+    "restartPolicyMaxRetries": 10,
+    "startCommand": "/bin/sh -c 'm=$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case \"$m\" in \"\"|max) m=8000000000;; esac; sb=$((m / 1048576 / 8)); [ $sb -gt 128 ] && sb=128; [ $sb -lt 32 ] && sb=32; exec docker-entrypoint.sh postgres -c shared_buffers=${sb}MB -c max_wal_size=256MB'"
+   },
+   "volumeMounts": {
+    "1b0986f8-01e5-4c9e-bffe-5ce5ea1bec12": {
+     "mountPath": "/var/lib/postgresql/data"
+    }
+   },
+   "networking": {
+    "serviceDomains": {},
+    "tcpProxies": {}
+   },
+   "variables": {
+    "POSTGRES_USER": {
+     "defaultValue": "postgres",
+     "description": "Database user; leave as is.",
+     "isOptional": false
+    },
+    "POSTGRES_PASSWORD": {
+     "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+     "description": "Generated database password. Set when the volume is empty; changing it here later doesn't change the database.",
+     "isOptional": false
+    },
+    "POSTGRES_DB": {
+     "defaultValue": "mailarchiver",
+     "description": "Database name; leave as is.",
+     "isOptional": false
+    },
+    "PGDATA": {
+     "defaultValue": "/var/lib/postgresql/data/pgdata",
+     "description": "Data directory on the volume; leave as is.",
+     "isOptional": false
+    },
+    "DATABASE_URL": {
+     "defaultValue": "postgresql://${{POSTGRES_USER}}:${{POSTGRES_PASSWORD}}@${{RAILWAY_PRIVATE_DOMAIN}}:5432/${{POSTGRES_DB}}",
+     "description": "Connection URL on the private network; leave as is.",
+     "isOptional": false
+    },
+    "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+     "defaultValue": "60",
+     "description": "Time for Postgres to shut down cleanly.",
+     "isOptional": false
+    }
+   }
+  }
+ }
+}
