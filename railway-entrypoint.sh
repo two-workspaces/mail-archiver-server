@@ -32,7 +32,7 @@ esac
 # The heap stops short of the limit, so that one oversized message fails with an error in the
 # app instead of getting the whole service killed. The rest is for .NET itself and its buffers.
 if [ -z "${DOTNET_GCHeapHardLimit:-}${DOTNET_GCHeapHardLimitPercent:-}" ]; then
-	heap=$((limit * 60 / 100))
+	heap=$((limit * 70 / 100))
 	[ "$heap" -gt 4096 ] && heap=4096
 	DOTNET_GCHeapHardLimit=$(printf '0x%x' $((heap * 1048576)))
 	export DOTNET_GCHeapHardLimit
@@ -40,11 +40,13 @@ if [ -z "${DOTNET_GCHeapHardLimit:-}${DOTNET_GCHeapHardLimitPercent:-}" ]; then
 fi
 
 # Account exports load this many messages at a time, attachments included; upstream's 50 can be
-# more than a gigabyte. MESSAGES_AT_ONCE is for people opening mails: see railway/Front.cs.
+# more than a gigabyte. A sync pauses after each batch, so smaller batches get shorter pauses.
+# MESSAGES_AT_ONCE is for people opening mails: see railway/Front.cs.
 between() { local n=$1; [ "$n" -lt "$2" ] && n=$2; [ "$n" -gt "$3" ] && n=$3; echo "$n"; }
-: "${BatchOperation__BatchSize:=$(between $((limit / 100)) 5 50)}"
+: "${BatchOperation__BatchSize:=$(between $((limit / 190)) 5 50)}"
+: "${BatchOperation__PauseBetweenBatchesMs:=$(between $((limit / 48)) 20 200)}"
 : "${MESSAGES_AT_ONCE:=$(between $((limit / 400)) 1 16)}"
-export BatchOperation__BatchSize MESSAGES_AT_ONCE
+export BatchOperation__BatchSize BatchOperation__PauseBetweenBatchesMs MESSAGES_AT_ONCE
 
 # The volume arrives owned by root; the app runs as its image's own unprivileged user.
 mkdir -p /data/data-protection-keys /data/raw-messages

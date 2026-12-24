@@ -3,5 +3,6 @@
   "short_name": "Mail-Archiver Server",
   "description": "Email archive: search, back up and restore IMAP and Microsoft 365 mail",
   "category": "Storage",
-  "image": "https://raw.githubusercontent.com/two-workspaces/mail-archiver-server/main/icon.svg"
+  "image": "https://raw.githubusercontent.com/two-workspaces/mail-archiver-server/main/icon.svg",
+  "id": "99c08e87-ff00-41c4-b57f-20efc71ec5bd"
 }

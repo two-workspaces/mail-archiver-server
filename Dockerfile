@@ -22,6 +22,8 @@ RUN set -eux; \
 
 #   KeyPath, BasePath  what has to outlive a redeploy goes to the volume
 #   CookieSameSite     "Strict" would sign people out on every link from another site
+#   SmtpIngest         the release after 2612.1 brings a listener for incoming mail; it stays off,
+#                      as Railway has no port 25 for it
 #   gcServer=0         upstream asks for .NET's server heaps, one per CPU core, which on
 #                      Railway's hosts takes several times the memory
 #   HOSTINGSTARTUP...  loads /opt/railway/Railway.dll into the app: visitor addresses and /healthz

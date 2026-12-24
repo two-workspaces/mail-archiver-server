@@ -88,7 +88,7 @@ using (var settings = JsonDocument.Parse(File.ReadAllText("/app/appsettings.json
 			JsonValueKind.True or JsonValueKind.False when !bool.TryParse(value, out _) => "<code>true</code> or <code>false</code>",
 			_ => null,
 		};
-		if (name.Equals("MailSync__IntervalMinutes", StringComparison.OrdinalIgnoreCase) && value == "0") wanted = "a whole number from 1";
+		if (value == "0" && name.ToLowerInvariant() is ("mailsync__intervalminutes" or "batchoperation__batchsize")) wanted = "a whole number from 1";
 		if (name.Equals("MailSync__FullSyncIntervalHours", StringComparison.OrdinalIgnoreCase) && value != "" && !(int.TryParse(value, out var hours) && hours > 0))
 			wanted = "a whole number of hours, or removed";
 		if (name.Equals("TimeZone__DisplayTimeZoneId", StringComparison.OrdinalIgnoreCase) && !TimeZoneInfo.TryFindSystemTimeZoneById(value, out _))
