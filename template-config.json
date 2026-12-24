@@ -5,7 +5,7 @@
    "name": "Mail-Archiver",
    "icon": "https://raw.githubusercontent.com/two-workspaces/mail-archiver-server/main/icon.svg",
    "source": {
-    "image": "ghcr.io/two-workspaces/mail-archiver-server:39b8e19"
+    "image": "ghcr.io/two-workspaces/mail-archiver-server:d193d04"
    },
    "build": {},
    "deploy": {

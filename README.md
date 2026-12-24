@@ -44,9 +44,9 @@
 
 **Keep a copy of `Security__CredentialEncryptionKey`.** Without it the mailbox passwords can't be read, and you have to enter each again. The archived mail itself isn't encrypted by it.
 
-**Memory.** Mail-Archiver needs at least 1 GB, so the Free plan is too small and shows a page that says so. @@MEM@@
+**Memory.** Mail-Archiver needs at least 1 GB, so the Free plan is too small and shows a page that says so. In tests on Railway with 1 GB, Mail-Archiver synced messages of 25 MB, exported a mailbox full of them and served eight people opening them, all at the same time, without an error; its own memory peaked near 0.6 GB. Opening large messages took 2 to 6 seconds then, because at 1 GB only two are handled at once. The makers of Mail-Archiver recommend 2 GB, and with messages far over 25 MB you should follow that: raise the limit under the service's settings, and the template uses it.
 
-**Cost.** @@COST@@
+**Cost.** At rest, Mail-Archiver uses about 0.12 GB and Postgres 0.05 to 0.2 GB, roughly $2 to $4 a month at Railway's $10 per GB. During the first sync and big exports Linux also fills memory with file cache, which Railway bills: both services then sit near their limit. Setting both to 1 GB under **Settings, Resource limits** caps that at about $20 a month, if they were busy all the time. CPU, volume storage ($0.15 per GB) and traffic come on top.
 
 **Storage.** Mail is kept in Postgres, each attachment once. The test archive of 4,000 messages took 1.1 GB. The size of a volume depends on your Railway plan and can be raised under the Postgres volume's settings.
 

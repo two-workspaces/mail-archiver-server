@@ -19,7 +19,7 @@ var page = new Notice(int.Parse(Env("PORT")));
 
 if (args is ["memory", var megabytes])
 	await page.Stay("Mail-Archiver needs more memory",
-		$"This service may use {WebUtility.HtmlEncode(megabytes)} MB, and Mail-Archiver needs at least 1 GB: with less it is killed while it archives mail. " +
+		$"This service may use {WebUtility.HtmlEncode(megabytes)} MB, and Mail-Archiver needs at least 1 GB: with less, exports are cut short and large messages fail to open. " +
 		"Railway's Free plan stops at 0.5 GB per service. On a larger plan, raise the limit under the service's Settings, Resource limits, and redeploy. " +
 		$"({Code("MEMORY_CHECK=false")} skips this check.)");
 
